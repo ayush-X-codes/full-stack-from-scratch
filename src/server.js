@@ -12,7 +12,6 @@ const PORT = process.env.PORT;
 const server = net.createServer((c) => {
   c.on("data", (data) => {
     // raw http message
-    console.log("coming data is:", data.toString());
     const method = data.toString().split(" ")[0];
     const path = data.toString().split(" ")[1];
     if (method === "POST") {
@@ -24,10 +23,8 @@ const server = net.createServer((c) => {
   });
 
   function extractBody(data) {
-    console.log("headers DATA is: ", data.toString());
     const bodyStr = data.toString().split("\r\n\r\n")[1];
     const body = JSON.parse(bodyStr.trim());
-    console.log("body object is: ", body);
     return body;
   }
 

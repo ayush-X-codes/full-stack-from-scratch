@@ -12,13 +12,10 @@ const __dirname = path.dirname(__filename);
 const filePath = path.join(__dirname, "..", file);
 
 async function registerUser(body, c) {
-  console.log("register controller runs")
   try {
     const name = body.name;
     const email = body.email;
     const password = body.password;
-
-    console.log("nme, email , password", name, email, password)
 
     if (!name || !email || !password) {
       c.write(
@@ -56,9 +53,7 @@ async function registerUser(body, c) {
     }
 
     const registers = await fs.readFile(filePath, "utf8");
-    console.log("register users are: ", registers)
     const usersData = JSON.parse(registers);
-    console.log("read users data: ", usersData)
 
     usersData.forEach((user) => {
       if (user.password === password) {
@@ -71,7 +66,6 @@ async function registerUser(body, c) {
     });
 
     const hashPasswordUser = await hashPassword(password);
-    console.log("hash password is: ", hashPasswordUser);
 
     const userInfo = {
       name: name,

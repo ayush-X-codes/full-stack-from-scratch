@@ -3,6 +3,9 @@ import { verifyPassword } from "../utils/hashing.js";
 import { fileURLToPath } from "url";
 import path from "path";
 import { existsSync } from "fs";
+import jwt from "../utils/jwt.js";
+import dotenv from "dotenv";
+dotenv.config();
 
 const file = "data/register.json";
 
@@ -16,10 +19,6 @@ async function loginUser(body, c) {
     const name = body.name;
     const email = body.email;
     const password = body.password;
-
-    console.log("name is: ", name);
-    console.log("email is: ", email);
-    console.log("password is: ", password);
 
     if (!name || !email || !password) {
       c.write(
@@ -59,13 +58,10 @@ async function loginUser(body, c) {
     const registers = await fs.readFile(filePath, "utf8");
     const usersData = JSON.parse(registers);
 
-    console.log("user data is: ", usersData)
-
     let hashPassword;
 
     usersData.forEach((user) => {
       if (user.email !== email) {
-        console.log("if statememt runs of userData array")
         c.write(
           `HTTP/1.1 400 bad request\r\nContent-Type: application/json\r\n\r\n ${JSON.stringify({ error: "User not registered." })}`,
         );
@@ -76,21 +72,24 @@ async function loginUser(body, c) {
       }
     });
 
-    console.log("hash Password is: ", hashPassword);
-
     const passwordDecrypted = await verifyPassword(password, hashPassword);
-    console.log("decrypted password is: ", passwordDecrypted);
 
     if (!passwordDecrypted) {
-      console.log("if condition for password match")
       c.write(
         `HTTP/1.1 400 bad request\r\nContent-Type: application/json\r\n\r\n ${JSON.stringify({ error: "Please enter a valid password" })}`,
       );
       c.end();
     }
 
+    const token = jwt.sign(
+      { id: registers.email, role: "user" },
+      process.env.JWT_SECRET,
+    );
+
+    const cookieString = `token=${token}; HttpOnly; Secure; SameSite=Strict; Max-Age=3600`;
+
     c.write(
-      `HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n ${JSON.stringify({ message: "User loggined Successfully" })}`,
+      `HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nSet-Cookie: ${cookieString}\r\n\r\n ${JSON.stringify({ message: "user login successfully" })}`,
     );
     c.end();
   } catch (error) {
